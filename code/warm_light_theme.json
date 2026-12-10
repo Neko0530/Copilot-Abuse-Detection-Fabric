@@ -1,0 +1,31 @@
+{
+  "name": "Warm Light",
+  "dataColors": ["#E07A5F", "#F2A541", "#81B29A", "#3D405B", "#F28482", "#B5838D", "#F6BD60", "#6D597A"],
+  "background": "#FFFFFF",
+  "foreground": "#3D2C29",
+  "tableAccent": "#E07A5F",
+  "good": "#81B29A",
+  "neutral": "#F2A541",
+  "bad": "#E07A5F",
+  "textClasses": {
+    "title": { "color": "#3D2C29", "fontFace": "Segoe UI Semibold" },
+    "header": { "color": "#3D2C29" },
+    "label": { "color": "#5C4742" },
+    "callout": { "color": "#3D2C29" }
+  },
+  "visualStyles": {
+    "page": {
+      "*": {
+        "background": [{ "color": { "solid": { "color": "#FDF3E7" } }, "transparency": 0 }],
+        "outspace": [{ "color": { "solid": { "color": "#F7E6D3" } }, "transparency": 0 }]
+      }
+    },
+    "*": {
+      "*": {
+        "background": [{ "show": true, "color": { "solid": { "color": "#FFFFFF" } }, "transparency": 0 }],
+        "border": [{ "show": true, "color": { "solid": { "color": "#F1D9C0" } }, "radius": 12 }],
+        "dropShadow": [{ "show": true, "preset": "bottomRight" }]
+      }
+    }
+  }
+}

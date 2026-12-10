@@ -1,0 +1,70 @@
+createOrReplace
+
+	ref table account_risk
+
+		measure 'Accounts' = COUNTROWS(account_risk)
+			formatString: #,0
+
+		measure 'Flagged Accounts' = CALCULATE([Accounts], KEEPFILTERS(account_risk[risk_tier] <> "Clean"))
+			formatString: #,0
+
+		measure 'High Risk Accounts' = CALCULATE([Accounts], KEEPFILTERS(account_risk[risk_tier] = "High"))
+			formatString: #,0
+
+		measure 'Flagged %' = DIVIDE([Flagged Accounts], [Accounts])
+			formatString: 0.0%
+
+		measure 'Avg Risk Score' = CALCULATE(AVERAGE(account_risk[risk_score]), KEEPFILTERS(account_risk[risk_tier] <> "Clean"))
+			formatString: 0.0
+
+		measure 'Confirmed Takeovers' = SUM(account_risk[confirmed_takeover])
+			formatString: #,0
+
+		measure 'Revenue at Risk' = CALCULATE(SUM(account_risk[price_usd]), KEEPFILTERS(account_risk[risk_tier] <> "Clean"))
+			formatString: \$#,0
+
+		measure 'Total Requests' = SUM(daily_usage[requests])
+			formatString: #,0
+
+		measure 'Blocked Requests' = SUM(daily_usage[blocked_requests])
+			formatString: #,0
+
+		measure 'Flagged Requests %' = DIVIDE(CALCULATE([Total Requests], KEEPFILTERS(account_risk[risk_tier] <> "Clean")), [Total Requests])
+			formatString: 0.0%
+
+		measure 'Abuse Cases' = COUNTROWS(account_abuse)
+			formatString: #,0
+
+		measure 'Login Events' = COUNTROWS(logins)
+			formatString: #,0
+
+		measure 'Attacker IP Logins' = CALCULATE(COUNTROWS(logins), logins[is_attack_ip] = TRUE())
+			formatString: #,0
+
+		measure 'Countries Seen' = DISTINCTCOUNT(logins[country])
+			formatString: #,0
+
+		measure 'Recommended Action' =
+				SWITCH(SELECTEDVALUE(account_risk[main_abuse_type]),
+				    "Credential / Token Misuse", "Force password reset and revoke all tokens",
+				    "Coordinated Fraud",         "Freeze the ring and review the shared card",
+				    "Scripted Usage",            "Rate-limit and move the user to the API with a key",
+				    "Prompt Injection",          "Review prompts and send a policy warning",
+				    "Limit Evasion",             "Link the accounts and enforce one Free account per device",
+				    "Account Sharing",           "Notify the owner and enforce the seat policy",
+				    "Policy Violation",          "Send to content review",
+				    "No action needed")
+
+		measure 'Drill Title' = "Account " & SELECTEDVALUE(account_risk[account_id]) & "  |  " & SELECTEDVALUE(account_risk[main_abuse_type]) & "  |  Risk " & SELECTEDVALUE(account_risk[risk_score])
+
+	relationship abuse_to_account
+		fromColumn: account_abuse.account_id
+		toColumn: account_risk.account_id
+
+	relationship usage_to_account
+		fromColumn: daily_usage.account_id
+		toColumn: account_risk.account_id
+
+	relationship logins_to_account
+		fromColumn: logins.account_id
+		toColumn: account_risk.account_id
